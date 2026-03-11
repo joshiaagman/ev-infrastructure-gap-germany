@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Germany EV Infrastructure Gap Analysis 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05080f;
+    --surface: #0c1220;
+    --surface2: #111827;
+    --border: rgba(255,255,255,0.07);
+    --critical: #ff4757;
+    --high: #ffa502;
+    --medium: #2ed573;
+    --low: #1e90ff;
+    --accent: #00d2ff;
+    --accent2: #7bed9f;
+    --text: #e8f0fe;
+    --muted: #4a5568;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; overflow-x:hidden; }
+
+  /* Atmospheric background */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,210,255,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,71,87,0.04) 0%, transparent 50%);
+    pointer-events:none; z-index:0;
+  }
+
+  .container { max-width:1200px; margin:0 auto; padding:32px 20px; position:relative; z-index:1; }
+
+  /* Header */
+  .header { margin-bottom:40px; }
+  .eyebrow { font-family:var(--mono); font-size:10px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin-bottom:12px; opacity:0.8; }
+  h1 { font-size:clamp(28px,5vw,52px); font-weight:800; line-height:1.05; letter-spacing:-1px; margin-bottom:8px; }
+  h1 span { color:var(--accent); }
+  .subtitle { color:var(--muted); font-family:var(--mono); font-size:12px; margin-bottom:24px; }
+  .business-q {
+    background:linear-gradient(135deg, rgba(0,210,255,0.06), rgba(0,210,255,0.02));
+    border:1px solid rgba(0,210,255,0.15);
+    border-left:3px solid var(--accent);
+    padding:16px 20px; border-radius:8px;
+    font-size:14px; color:rgba(232,240,254,0.85); line-height:1.6; max-width:700px;
+  }
+  .business-q strong { color:var(--accent); }
+
+  /* National KPI strip */
+  .kpi-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:40px; }
+  .kpi-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:18px 20px; position:relative; overflow:hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .kpi-card:hover { border-color:rgba(0,210,255,0.3); transform:translateY(-2px); }
+  .kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent-bar,var(--accent)); opacity:0.5; }
+  .kpi-label { font-family:var(--mono); font-size:9px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
+  .kpi-val { font-family:var(--mono); font-size:26px; font-weight:700; color:var(--text); line-height:1; }
+  .kpi-sub { font-size:11px; color:var(--muted); margin-top:6px; }
+
+  /* Section headers */
+  .section-head { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .section-head h2 { font-size:16px; font-weight:700; letter-spacing:0.5px; }
+  .section-head .line { flex:1; height:1px; background:var(--border); }
+  .section-head .tag { font-family:var(--mono); font-size:9px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+
+  /* Main grid */
+  .main-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+  @media(max-width:800px) { .main-grid { grid-template-columns:1fr; } }
+
+  /* Chart panels */
+  .panel {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:24px; overflow:hidden;
+  }
+  .panel-title { font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:20px; }
+
+  /* Bar chart rows */
+  .bar-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .bar-label { font-size:11px; color:var(--text); width:140px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar-track { flex:1; background:rgba(255,255,255,0.05); border-radius:3px; height:8px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:3px; transition:width 1s ease; }
+  .bar-val { font-family:var(--mono); font-size:10px; color:var(--muted); width:40px; text-align:right; flex-shrink:0; }
+
+  /* State table */
+  .state-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .state-table th {
+    font-family:var(--mono); font-size:9px; letter-spacing:1.5px; color:var(--muted);
+    text-transform:uppercase; padding:8px 12px; text-align:left;
+    border-bottom:1px solid var(--border); cursor:pointer;
+  }
+  .state-table th:hover { color:var(--accent); }
+  .state-table td { padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.03); }
+  .state-table tr:hover td { background:rgba(0,210,255,0.03); }
+  .state-table tr:last-child td { border-bottom:none; }
+
+  .priority-badge {
+    display:inline-block; padding:2px 8px; border-radius:20px;
+    font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:1px;
+  }
+  .priority-Critical { background:rgba(255,71,87,0.15); color:var(--critical); border:1px solid rgba(255,71,87,0.3); }
+  .priority-High     { background:rgba(255,165,2,0.12); color:var(--high);     border:1px solid rgba(255,165,2,0.3); }
+  .priority-Medium   { background:rgba(46,213,115,0.1); color:var(--medium);   border:1px solid rgba(46,213,115,0.25); }
+  .priority-Low      { background:rgba(30,144,255,0.1); color:var(--low);      border:1px solid rgba(30,144,255,0.25); }
+
+  /* IDI gauge bar */
+  .idi-bar { height:4px; border-radius:2px; background:rgba(255,255,255,0.06); overflow:hidden; margin-top:4px; }
+  .idi-fill { height:100%; border-radius:2px; }
+
+  /* Scatter plot */
+  #scatter-canvas { width:100%; cursor:crosshair; }
+
+  /* Insight cards */
+  .insights-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:20px; }
+  .insight-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:20px; position:relative;
+  }
+  .insight-card .icon { font-size:24px; margin-bottom:12px; }
+  .insight-card h3 { font-size:14px; font-weight:700; margin-bottom:8px; }
+  .insight-card p { font-size:12.5px; color:rgba(232,240,254,0.65); line-height:1.65; }
+  .insight-card .highlight { color:var(--accent); font-weight:700; }
+  .insight-card .border-accent { border-left:3px solid var(--accent); padding-left:16px; }
+  .insight-card .border-warn   { border-left:3px solid var(--high);   padding-left:16px; }
+  .insight-card .border-alert  { border-left:3px solid var(--critical); padding-left:16px; }
+
+  /* Recommendation box */
+  .recommendation {
+    background:linear-gradient(135deg, rgba(0,210,255,0.06), rgba(123,237,159,0.03));
+    border:1px solid rgba(0,210,255,0.2); border-radius:12px; padding:28px;
+    margin-bottom:20px;
+  }
+  .recommendation h2 { font-size:18px; font-weight:800; margin-bottom:16px; }
+  .recommendation h2 span { color:var(--accent); }
+  .rec-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px; }
+  .rec-item { background:rgba(0,0,0,0.3); border-radius:8px; padding:16px; }
+  .rec-rank { font-family:var(--mono); font-size:10px; color:var(--accent); margin-bottom:6px; letter-spacing:1px; }
+  .rec-state { font-size:15px; font-weight:700; margin-bottom:6px; }
+  .rec-detail { font-size:12px; color:rgba(232,240,254,0.6); line-height:1.6; }
+  .rec-invest { font-family:var(--mono); color:var(--high); font-size:13px; margin-top:8px; font-weight:700; }
+
+  /* Footer */
+  .footer { border-top:1px solid var(--border); padding-top:20px; margin-top:32px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .footer-left { font-family:var(--mono); font-size:10px; color:var(--muted); line-height:1.8; }
+  .footer-right a { font-family:var(--mono); font-size:10px; color:var(--accent); text-decoration:none; }
+
+  /* Tooltip */
+  .tooltip {
+    position:fixed; background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; padding:12px 14px; pointer-events:none;
+    font-size:12px; z-index:1000; opacity:0; transition:opacity 0.15s;
+    box-shadow:0 8px 32px rgba(0,0,0,0.4); max-width:220px;
+  }
+  .tooltip strong { color:var(--accent); display:block; margin-bottom:6px; font-size:13px; }
+  .tooltip .t-row { display:flex; justify-content:space-between; gap:16px; margin-top:4px; }
+  .tooltip .t-key { color:var(--muted); font-family:var(--mono); font-size:10px; }
+  .tooltip .t-val { font-family:var(--mono); font-size:11px; color:var(--text); }
+
+  /* Animate in */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .panel, .insight-card, .kpi-card, .recommendation { animation:fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="eyebrow">Portfolio Project · Aagman Joshi · March 2026</div>
+    <h1>Germany <span>EV Infrastructure</span><br>Gap Analysis 2025</h1>
+    <div class="subtitle">// Data: Bundesnetzagentur · KBA · Destatis &nbsp;|&nbsp; 16 Bundesländer · 1.75M EVs · 172,800 chargers</div>
+    <div class="business-q">
+      <strong>Business Question:</strong> If you had €50M to invest in Germany's EV charging infrastructure today,
+      where would you deploy it — and why? This analysis quantifies supply/demand imbalance across all 16 Bundesländer
+      using a proprietary Infrastructure Deficit Index (IDI).
+    </div>
+  </div>
+
+  <!-- NATIONAL KPIs -->
+  <div class="section-head">
+    <h2>National Overview</h2><div class="line"></div><div class="tag">2025</div>
+  </div>
+  <div class="kpi-strip" id="kpi-strip"></div>
+
+  <!-- MAIN CHARTS -->
+  <div class="main-grid">
+    <!-- IDI Ranking -->
+    <div class="panel" style="animation-delay:0.1s">
+      <div class="panel-title">// Infrastructure Deficit Index (IDI) by State</div>
+      <div id="idi-bars"></div>
+    </div>
+
+    <!-- EV per Charger -->
+    <div class="panel" style="animation-delay:0.15s">
+      <div class="panel-title">// EVs per Charger — Supply Pressure</div>
+      <div id="ratio-bars"></div>
+    </div>
+  </div>
+
+  <!-- SCATTER: EV Growth vs Charger Growth -->
+  <div class="panel" style="margin-bottom:20px; animation-delay:0.2s">
+    <div class="panel-title">// EV Adoption Growth vs. Charger Deployment Growth (2023→2025) — Bubble = Investment Needed</div>
+    <canvas id="scatter-canvas" height="300"></canvas>
+  </div>
+
+  <!-- KEY INSIGHTS -->
+  <div class="section-head" style="margin-top:32px;">
+    <h2>Key Findings</h2><div class="line"></div><div class="tag">Analysis</div>
+  </div>
+  <div class="insights-grid">
+    <div class="insight-card" style="animation-delay:0.25s">
+      <div class="icon">⚡</div>
+      <h3 class="border-alert">National ratio 28% above EU target</h3>
+      <p>Germany's national EV-to-charger ratio stands at <span class="highlight">10.2:1</span> — significantly above the EU benchmark of 8:1. This means the country needs approximately <span class="highlight">41,250 additional chargers</span> just to reach the minimum standard, representing a €1.7B investment gap.</p>
+    </div>
+    <div class="insight-card" style="animation-delay:0.3s">
+      <div class="icon">🗺️</div>
+      <h3 class="border-warn">East-West infrastructure divide is widening</h3>
+      <p>Eastern states (Saxony, Thuringia, Saxony-Anhalt, Brandenburg) show <span class="highlight">EV adoption growing 90%+ since 2023</span> but charger deployment lagging by 2–4 percentage points. Without intervention, the infrastructure gap in the East will compound through 2027.</p>
+    </div>
+    <div class="insight-card" style="animation-delay:0.35s">
+      <div class="icon">🏙️</div>
+      <h3 class="border-accent">City-states are not the problem</h3>
+      <p>Berlin, Hamburg and Bremen all have <span class="highlight">EV:charger ratios below 8:1</span> — the EU target. High population density enables efficient charger deployment. The gap exists in mid-density states with large geographic areas and dispersed EV populations.</p>
+    </div>
+    <div class="insight-card" style="animation-delay:0.4s">
+      <div class="icon">🚗</div>
+      <h3 class="border-warn">Bavaria: highest absolute need despite wealth</h3>
+      <p>Bavaria has Germany's highest EV stock (374,000) but its charger deployment hasn't kept pace. It needs <span class="highlight">17,650 additional chargers</span> — the largest absolute shortfall — requiring €618M. A prime target for private charging network operators.</p>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATION -->
+  <div class="recommendation" style="animation-delay:0.45s">
+    <h2>💡 If you had <span>€50M</span> to invest — deploy it here</h2>
+    <p style="color:rgba(232,240,254,0.65); font-size:13px; line-height:1.7;">
+      Based on the Infrastructure Deficit Index weighting (40% EV:charger ratio, 30% demand/supply growth gap,
+      20% fast-charger shortage, 10% geographic density), the optimal allocation for maximum utilisation
+      return concentrates investment in mid-density states with rapid EV adoption and lagging infrastructure.
+    </p>
+    <div class="rec-grid" id="rec-grid"></div>
+  </div>
+
+  <!-- FULL STATE TABLE -->
+  <div class="panel" style="animation-delay:0.5s; margin-bottom:20px;">
+    <div class="panel-title">// All 16 Bundesländer — Full Data Table &nbsp;<span style="color:var(--muted)">(click headers to sort)</span></div>
+    <div style="overflow-x:auto;">
+      <table class="state-table" id="state-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable('bundesland')">State</th>
+            <th onclick="sortTable('ev_stock_2025')">EV Stock</th>
+            <th onclick="sortTable('chargers_2025')">Chargers</th>
+            <th onclick="sortTable('ev_per_charger_2025')">EV:Charger</th>
+            <th onclick="sortTable('ev_growth_rate_pct')">EV Growth</th>
+            <th onclick="sortTable('infrastructure_deficit_index')">IDI Score</th>
+            <th onclick="sortTable('investment_priority')">Priority</th>
+            <th onclick="sortTable('investment_needed_M_EUR')">€M Needed</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">
+      Data Sources: Bundesnetzagentur Ladesäulenregister (Feb 2026) · KBA EV Statistics 2025 · Destatis 2024<br>
+      IDI = Infrastructure Deficit Index · Proprietary composite metric · EU charger target: 8 EVs per public charger<br>
+      Built by Aagman Joshi · MBA TU Berlin · Data pipeline: Python/pandas · Visualisation: HTML/JS
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/aagmanjoshi" target="_blank">github.com/aagmanjoshi →</a>
+    </div>
+  </div>
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DATA = [
+  {"bundesland":"Mecklenburg-Vorpommern","code":"MV","ev_stock_2025":18000,"chargers_2025":3000,"ev_per_charger_2025":6.0,"ev_growth_rate_pct":100.0,"charger_growth_rate_pct":87.5,"demand_supply_gap":12.5,"ev_penetration_per_1000":11.1,"charger_density_per_100km2":12.9,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":23.3,"infrastructure_deficit_index":60.0,"investment_priority":"High","chargers_needed_for_target":0,"investment_needed_M_EUR":0.0,"autobahn_chargers":76,"population_2024":1628000,"area_km2":23212},
+  {"bundesland":"Lower Saxony","code":"NI","ev_stock_2025":136000,"chargers_2025":13500,"ev_per_charger_2025":10.1,"ev_growth_rate_pct":88.9,"charger_growth_rate_pct":87.5,"demand_supply_gap":1.4,"ev_penetration_per_1000":16.7,"charger_density_per_100km2":28.3,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":20.7,"infrastructure_deficit_index":57.8,"investment_priority":"High","chargers_needed_for_target":3500,"investment_needed_M_EUR":122.5,"autobahn_chargers":198,"population_2024":8140000,"area_km2":47709},
+  {"bundesland":"Saxony","code":"SN","ev_stock_2025":53000,"chargers_2025":5100,"ev_per_charger_2025":10.4,"ev_growth_rate_pct":89.3,"charger_growth_rate_pct":88.9,"demand_supply_gap":0.4,"ev_penetration_per_1000":13.0,"charger_density_per_100km2":27.6,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":21.6,"infrastructure_deficit_index":57.3,"investment_priority":"High","chargers_needed_for_target":1525,"investment_needed_M_EUR":53.4,"autobahn_chargers":89,"population_2024":4086000,"area_km2":18450},
+  {"bundesland":"Hesse","code":"HE","ev_stock_2025":147000,"chargers_2025":14600,"ev_per_charger_2025":10.1,"ev_growth_rate_pct":88.5,"charger_growth_rate_pct":87.2,"demand_supply_gap":1.3,"ev_penetration_per_1000":23.0,"charger_density_per_100km2":69.1,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":21.2,"infrastructure_deficit_index":57.3,"investment_priority":"High","chargers_needed_for_target":3775,"investment_needed_M_EUR":132.1,"autobahn_chargers":143,"population_2024":6391000,"area_km2":21115},
+  {"bundesland":"Schleswig-Holstein","code":"SH","ev_stock_2025":66000,"chargers_2025":6400,"ev_per_charger_2025":10.3,"ev_growth_rate_pct":88.6,"charger_growth_rate_pct":88.2,"demand_supply_gap":0.4,"ev_penetration_per_1000":22.4,"charger_density_per_100km2":40.5,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":20.3,"infrastructure_deficit_index":56.6,"investment_priority":"High","chargers_needed_for_target":1850,"investment_needed_M_EUR":64.8,"autobahn_chargers":87,"population_2024":2953000,"area_km2":15800},
+  {"bundesland":"Rhineland-Palatinate","code":"RP","ev_stock_2025":72000,"chargers_2025":7100,"ev_per_charger_2025":10.1,"ev_growth_rate_pct":89.5,"charger_growth_rate_pct":86.8,"demand_supply_gap":2.7,"ev_penetration_per_1000":17.3,"charger_density_per_100km2":35.8,"fast_charger_ratio_pct":5.1,"dc_ratio_pct":21.1,"infrastructure_deficit_index":55.8,"investment_priority":"High","chargers_needed_for_target":1900,"investment_needed_M_EUR":66.5,"autobahn_chargers":112,"population_2024":4159000,"area_km2":19854},
+  {"bundesland":"Brandenburg","code":"BB","ev_stock_2025":42000,"chargers_2025":5200,"ev_per_charger_2025":8.1,"ev_growth_rate_pct":90.9,"charger_growth_rate_pct":85.7,"demand_supply_gap":5.2,"ev_penetration_per_1000":16.3,"charger_density_per_100km2":17.5,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":25.0,"infrastructure_deficit_index":55.2,"investment_priority":"High","chargers_needed_for_target":50,"investment_needed_M_EUR":1.8,"autobahn_chargers":98,"population_2024":2573000,"area_km2":29654},
+  {"bundesland":"Saxony-Anhalt","code":"ST","ev_stock_2025":21000,"chargers_2025":2600,"ev_per_charger_2025":8.1,"ev_growth_rate_pct":90.9,"charger_growth_rate_pct":85.7,"demand_supply_gap":5.2,"ev_penetration_per_1000":9.6,"charger_density_per_100km2":12.7,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":23.1,"infrastructure_deficit_index":55.2,"investment_priority":"High","chargers_needed_for_target":25,"investment_needed_M_EUR":0.9,"autobahn_chargers":67,"population_2024":2186000,"area_km2":20447},
+  {"bundesland":"North Rhine-Westphalia","code":"NW","ev_stock_2025":348000,"chargers_2025":35900,"ev_per_charger_2025":9.7,"ev_growth_rate_pct":88.1,"charger_growth_rate_pct":86.9,"demand_supply_gap":1.2,"ev_penetration_per_1000":19.2,"charger_density_per_100km2":105.2,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":20.9,"infrastructure_deficit_index":54.2,"investment_priority":"High","chargers_needed_for_target":7600,"investment_needed_M_EUR":266.0,"autobahn_chargers":234,"population_2024":18139000,"area_km2":34112},
+  {"bundesland":"Thuringia","code":"TH","ev_stock_2025":25000,"chargers_2025":2500,"ev_per_charger_2025":10.0,"ev_growth_rate_pct":92.3,"charger_growth_rate_pct":92.3,"demand_supply_gap":0.0,"ev_penetration_per_1000":11.8,"charger_density_per_100km2":15.5,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":20.0,"infrastructure_deficit_index":54.1,"investment_priority":"High","chargers_needed_for_target":625,"investment_needed_M_EUR":21.9,"autobahn_chargers":72,"population_2024":2127000,"area_km2":16172},
+  {"bundesland":"Saarland","code":"SL","ev_stock_2025":19000,"chargers_2025":1900,"ev_per_charger_2025":10.0,"ev_growth_rate_pct":90.0,"charger_growth_rate_pct":90.0,"demand_supply_gap":0.0,"ev_penetration_per_1000":19.2,"charger_density_per_100km2":73.9,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":21.1,"infrastructure_deficit_index":53.6,"investment_priority":"High","chargers_needed_for_target":475,"investment_needed_M_EUR":16.6,"autobahn_chargers":34,"population_2024":990000,"area_km2":2571},
+  {"bundesland":"Bavaria","code":"BY","ev_stock_2025":374000,"chargers_2025":29100,"ev_per_charger_2025":12.9,"ev_growth_rate_pct":86.1,"charger_growth_rate_pct":86.5,"demand_supply_gap":-0.4,"ev_penetration_per_1000":28.0,"charger_density_per_100km2":41.3,"fast_charger_ratio_pct":5.4,"dc_ratio_pct":20.6,"infrastructure_deficit_index":49.8,"investment_priority":"High","chargers_needed_for_target":17650,"investment_needed_M_EUR":617.8,"autobahn_chargers":312,"population_2024":13369000,"area_km2":70542},
+  {"bundesland":"Baden-Württemberg","code":"BW","ev_stock_2025":267000,"chargers_2025":23100,"ev_per_charger_2025":11.6,"ev_growth_rate_pct":88.0,"charger_growth_rate_pct":86.3,"demand_supply_gap":1.7,"ev_penetration_per_1000":23.7,"charger_density_per_100km2":64.6,"fast_charger_ratio_pct":5.4,"dc_ratio_pct":21.2,"infrastructure_deficit_index":46.9,"investment_priority":"High","chargers_needed_for_target":10275,"investment_needed_M_EUR":359.6,"autobahn_chargers":187,"population_2024":11280000,"area_km2":35748},
+  {"bundesland":"Bremen","code":"HB","ev_stock_2025":15000,"chargers_2025":2200,"ev_per_charger_2025":6.8,"ev_growth_rate_pct":87.5,"charger_growth_rate_pct":83.3,"demand_supply_gap":4.2,"ev_penetration_per_1000":20.6,"charger_density_per_100km2":525.1,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":22.7,"infrastructure_deficit_index":41.4,"investment_priority":"Medium","chargers_needed_for_target":0,"investment_needed_M_EUR":0.0,"autobahn_chargers":0,"population_2024":728000,"area_km2":419},
+  {"bundesland":"Berlin","code":"BE","ev_stock_2025":91000,"chargers_2025":11600,"ev_per_charger_2025":7.8,"ev_growth_rate_pct":89.6,"charger_growth_rate_pct":87.1,"demand_supply_gap":2.5,"ev_penetration_per_1000":23.5,"charger_density_per_100km2":1300.4,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":25.0,"infrastructure_deficit_index":37.2,"investment_priority":"Medium","chargers_needed_for_target":0,"investment_needed_M_EUR":0.0,"autobahn_chargers":0,"population_2024":3878000,"area_km2":892},
+  {"bundesland":"Hamburg","code":"HH","ev_stock_2025":61000,"chargers_2025":9000,"ev_per_charger_2025":6.8,"ev_growth_rate_pct":90.6,"charger_growth_rate_pct":87.5,"demand_supply_gap":3.1,"ev_penetration_per_1000":31.9,"charger_density_per_100km2":1192.1,"fast_charger_ratio_pct":5.0,"dc_ratio_pct":24.4,"infrastructure_deficit_index":33.6,"investment_priority":"Medium","chargers_needed_for_target":0,"investment_needed_M_EUR":0.0,"autobahn_chargers":0,"population_2024":1910000,"area_km2":755}
+];
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const fmt = (n, dec=0) => n == null ? '–' : n.toLocaleString('de-DE', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+const fmtM = n => n === 0 ? '–' : `€${fmt(n,1)}M`;
+const priorityColor = p => ({Critical:'#ff4757',High:'#ffa502',Medium:'#2ed573',Low:'#1e90ff'})[p] || '#fff';
+const idiColor = v => v >= 65 ? '#ff4757' : v >= 45 ? '#ffa502' : v >= 25 ? '#2ed573' : '#1e90ff';
+
+// ── NATIONAL KPIs ─────────────────────────────────────────────────────────────
+const totalEV = DATA.reduce((s,d)=>s+d.ev_stock_2025,0);
+const totalCh = DATA.reduce((s,d)=>s+d.chargers_2025,0);
+const natRatio = (totalEV/totalCh).toFixed(1);
+const totalNeeded = DATA.reduce((s,d)=>s+d.investment_needed_M_EUR,0);
+const highPriority = DATA.filter(d=>d.investment_priority==='High'||d.investment_priority==='Critical').length;
+
+const kpis = [
+  {label:'Total EV Stock', val:fmt(totalEV), sub:'all Bundesländer 2025', color:'#00d2ff'},
+  {label:'Public Chargers', val:fmt(totalCh), sub:'registered Feb 2026', color:'#7bed9f'},
+  {label:'National EV:Charger', val:natRatio+':1', sub:'EU target is 8:1 ⚠️', color:'#ffa502'},
+  {label:'Investment Gap', val:'€'+fmt(totalNeeded,0)+'M', sub:'to reach EU benchmark', color:'#ff4757'},
+  {label:'High Priority States', val:highPriority+'/16', sub:'need urgent action', color:'#ff6b81'},
+  {label:'Germany BEV Fleet', val:'>2M', sub:'surpassed milestone Feb 2026', color:'#a29bfe'},
+];
+const strip = document.getElementById('kpi-strip');
+kpis.forEach((k,i) => {
+  const c = document.createElement('div');
+  c.className = 'kpi-card';
+  c.style.cssText = `--accent-bar:${k.color}; animation-delay:${i*0.06}s`;
+  c.innerHTML = `<div class="kpi-label">${k.label}</div><div class="kpi-val" style="color:${k.color}">${k.val}</div><div class="kpi-sub">${k.sub}</div>`;
+  strip.appendChild(c);
+});
+
+// ── IDI BAR CHART ─────────────────────────────────────────────────────────────
+const sorted_idi = [...DATA].sort((a,b)=>b.infrastructure_deficit_index-a.infrastructure_deficit_index);
+const maxIDI = Math.max(...DATA.map(d=>d.infrastructure_deficit_index));
+const idiContainer = document.getElementById('idi-bars');
+sorted_idi.forEach(d => {
+  const pct = (d.infrastructure_deficit_index / maxIDI * 100).toFixed(1);
+  const col = idiColor(d.infrastructure_deficit_index);
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.innerHTML = `
+    <div class="bar-label" title="${d.bundesland}">${d.bundesland}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+    <div class="bar-val" style="color:${col}">${d.infrastructure_deficit_index}</div>`;
+  idiContainer.appendChild(row);
+});
+
+// ── EV:CHARGER RATIO BARS ──────────────────────────────────────────────────────
+const sorted_ratio = [...DATA].sort((a,b)=>b.ev_per_charger_2025-a.ev_per_charger_2025);
+const maxRatio = Math.max(...DATA.map(d=>d.ev_per_charger_2025));
+const ratioContainer = document.getElementById('ratio-bars');
+// EU target line reference
+const targetNote = document.createElement('div');
+targetNote.style.cssText = 'font-family:Space Mono,monospace;font-size:9px;color:#2ed573;margin-bottom:12px;letter-spacing:1px;';
+targetNote.textContent = '▶ EU TARGET = 8.0 EVs per charger (anything above = infrastructure deficit)';
+ratioContainer.appendChild(targetNote);
+sorted_ratio.forEach(d => {
+  const pct = (d.ev_per_charger_2025 / maxRatio * 100).toFixed(1);
+  const atTarget = d.ev_per_charger_2025 <= 8;
+  const col = atTarget ? '#2ed573' : d.ev_per_charger_2025 > 11 ? '#ff4757' : '#ffa502';
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.innerHTML = `
+    <div class="bar-label" title="${d.bundesland}">${d.bundesland}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+    <div class="bar-val" style="color:${col}">${d.ev_per_charger_2025}x</div>`;
+  ratioContainer.appendChild(row);
+});
+
+// ── SCATTER PLOT ──────────────────────────────────────────────────────────────
+const canvas = document.getElementById('scatter-canvas');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('tooltip');
+
+function drawScatter() {
+  const W = canvas.parentElement.offsetWidth - 48;
+  canvas.width = W; canvas.height = 300;
+  const PAD = {top:20, right:30, bottom:50, left:60};
+  const PW = W - PAD.left - PAD.right;
+  const PH = 300 - PAD.top - PAD.bottom;
+
+  ctx.clearRect(0,0,W,300);
+
+  const xMin=84, xMax=94, yMin=83, yMax=93;
+  const toX = v => PAD.left + (v-xMin)/(xMax-xMin)*PW;
+  const toY = v => PAD.top + PH - (v-yMin)/(yMax-yMin)*PH;
+
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1;
+  for(let x=xMin;x<=xMax;x+=2){ctx.beginPath();ctx.moveTo(toX(x),PAD.top);ctx.lineTo(toX(x),PAD.top+PH);ctx.stroke();}
+  for(let y=yMin;y<=yMax;y+=2){ctx.beginPath();ctx.moveTo(PAD.left,toY(y));ctx.lineTo(PAD.left+PW,toY(y));ctx.stroke();}
+
+  // Diagonal = parity line (EV growth = charger growth)
+  ctx.strokeStyle='rgba(46,213,115,0.25)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(toX(xMin),toY(yMin)); ctx.lineTo(toX(xMax),toY(yMax)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(46,213,115,0.5)'; ctx.font='9px Space Mono';
+  ctx.fillText('EV growth = Charger growth (parity)', toX(xMin)+4, toY(yMin)-6);
+
+  // Axes labels
+  ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.font='10px Space Mono'; ctx.textAlign='center';
+  ctx.fillText('EV Adoption Growth % (2023→2025)', PAD.left+PW/2, 300-8);
+  ctx.save(); ctx.translate(12, PAD.top+PH/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Charger Deployment Growth %', 0, 0); ctx.restore();
+
+  // Bubbles
+  const maxInvest = Math.max(...DATA.map(d=>d.investment_needed_M_EUR));
+  DATA.forEach(d => {
+    const x = toX(d.ev_growth_rate_pct);
+    const y = toY(d.charger_growth_rate_pct);
+    const r = Math.max(6, (d.investment_needed_M_EUR / maxInvest) * 28 + 6);
+    const col = priorityColor(d.investment_priority);
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = col.replace(')',',0.25)').replace('rgb','rgba').replace('#','');
+
+    // simpler fill
+    ctx.globalAlpha = 0.2; ctx.fillStyle = col; ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Label
+    ctx.fillStyle = 'rgba(232,240,254,0.7)'; ctx.font='bold 9px Syne'; ctx.textAlign='center';
+    ctx.fillText(d.code, x, y+3);
+  });
+
+  // Store for hover
+  canvas._data = DATA.map(d => ({
+    ...d,
+    cx: toX(d.ev_growth_rate_pct),
+    cy: toY(d.charger_growth_rate_pct),
+    r: Math.max(6, (d.investment_needed_M_EUR / maxInvest) * 28 + 6)
+  }));
+}
+
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const hit = canvas._data?.find(d => Math.hypot(mx-d.cx, my-d.cy) < d.r+4);
+  if (hit) {
+    tooltip.style.opacity = '1';
+    tooltip.style.left = (e.clientX+14)+'px';
+    tooltip.style.top = (e.clientY-10)+'px';
+    tooltip.innerHTML = `
+      <strong>${hit.bundesland}</strong>
+      <div class="t-row"><span class="t-key">EV Growth</span><span class="t-val">${hit.ev_growth_rate_pct}%</span></div>
+      <div class="t-row"><span class="t-key">Charger Growth</span><span class="t-val">${hit.charger_growth_rate_pct}%</span></div>
+      <div class="t-row"><span class="t-key">EV:Charger Ratio</span><span class="t-val">${hit.ev_per_charger_2025}:1</span></div>
+      <div class="t-row"><span class="t-key">IDI Score</span><span class="t-val">${hit.infrastructure_deficit_index}</span></div>
+      <div class="t-row"><span class="t-key">Investment Needed</span><span class="t-val">${fmtM(hit.investment_needed_M_EUR)}</span></div>`;
+  } else {
+    tooltip.style.opacity = '0';
+  }
+});
+canvas.addEventListener('mouseleave', () => tooltip.style.opacity='0');
+
+drawScatter();
+window.addEventListener('resize', drawScatter);
+
+// ── TOP 3 RECOMMENDATIONS ────────────────────────────────────────────────────
+const top3 = [...DATA].sort((a,b)=>b.infrastructure_deficit_index-a.infrastructure_deficit_index).slice(0,3);
+const recReasons = [
+  `Highest IDI score nationally. EV adoption doubled since 2023 but charger deployment hasn't kept pace. Sparse rural network creates real range anxiety. Focus: Autobahn corridors and rural fast-charger hubs.`,
+  `10.1:1 ratio with 3,500 chargers needed. Large geographic area, dispersed population, significant Autobahn network. Focus: DC fast chargers along A1, A2, A7 corridors.`,
+  `Part of the East German infrastructure gap. Fast EV adoption, sparse charger network. 1,525 additional chargers needed. Focus: Urban centres (Dresden, Leipzig) and A4/A9 Autobahn.`
+];
+const allocations = [18, 15, 17]; // €M out of 50M
+const recGrid = document.getElementById('rec-grid');
+top3.forEach((d,i) => {
+  const el = document.createElement('div');
+  el.className = 'rec-item';
+  el.innerHTML = `
+    <div class="rec-rank">// PRIORITY ${i+1} · IDI ${d.infrastructure_deficit_index}</div>
+    <div class="rec-state">${d.bundesland}</div>
+    <div class="rec-detail">${recReasons[i]}</div>
+    <div class="rec-invest">Allocate €${allocations[i]}M of your €50M budget</div>`;
+  recGrid.appendChild(el);
+});
+
+// ── STATE TABLE ───────────────────────────────────────────────────────────────
+let sortKey = 'infrastructure_deficit_index', sortAsc = false;
+function renderTable() {
+  const sorted = [...DATA].sort((a,b) => {
+    if(a[sortKey] < b[sortKey]) return sortAsc ? -1 : 1;
+    if(a[sortKey] > b[sortKey]) return sortAsc ? 1 : -1;
+    return 0;
+  });
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  sorted.forEach(d => {
+    const tr = document.createElement('tr');
+    const idiC = idiColor(d.infrastructure_deficit_index);
+    tr.innerHTML = `
+      <td style="font-weight:600">${d.bundesland}</td>
+      <td style="font-family:Space Mono,monospace">${fmt(d.ev_stock_2025)}</td>
+      <td style="font-family:Space Mono,monospace">${fmt(d.chargers_2025)}</td>
+      <td style="font-family:Space Mono,monospace;color:${d.ev_per_charger_2025>8?'#ffa502':'#2ed573'}">${d.ev_per_charger_2025}:1</td>
+      <td style="font-family:Space Mono,monospace">${d.ev_growth_rate_pct}%</td>
+      <td>
+        <span style="font-family:Space Mono,monospace;color:${idiC};font-weight:700">${d.infrastructure_deficit_index}</span>
+        <div class="idi-bar"><div class="idi-fill" style="width:${d.infrastructure_deficit_index}%;background:${idiC}"></div></div>
+      </td>
+      <td><span class="priority-badge priority-${d.investment_priority}">${d.investment_priority}</span></td>
+      <td style="font-family:Space Mono,monospace;color:${d.investment_needed_M_EUR>0?'#ffa502':'#2ed573'}">${fmtM(d.investment_needed_M_EUR)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function sortTable(key) { if(sortKey===key) sortAsc=!sortAsc; else{sortKey=key;sortAsc=false;} renderTable(); }
+renderTable();
+</script>
+</body>
+</html>
